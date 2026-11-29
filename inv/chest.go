@@ -236,14 +236,14 @@ func OpenActorChestMenu(p *player.Player, title string, slots []item.Stack, keep
 	state.openActorChestMenu(p.Tx(), p, title, slots, keepOpen, func(c session.Controllable, slot int, _ *world.Tx) { submit(c.(*player.Player), slot) })
 }
 
-// ContainerOpen reports whether the player has any container window open.
-// Call it from the current player transaction.
+// ContainerOpen reports whether the player has a container window or their own
+// inventory open. Call it from the current player transaction.
 func ContainerOpen(p *player.Player) bool {
 	s := player_session(p)
 	if s == nil || s == session.Nop {
 		return false
 	}
-	return privateFieldPointer[atomic.Bool](s, "containerOpened").Load()
+	return privateFieldPointer[atomic.Bool](s, "containerOpened").Load() || *privateFieldPointer[bool](s, "invOpened")
 }
 
 // CloseChestMenu closes a virtual chest before teleporting, changing worlds,
